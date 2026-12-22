@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NCAHT Leave Management System</title>
+  <style>
+    :root { --ink:#1d2330; --muted:#5a6273; --line:#e3e6ec; --bg:#f6f7f9; --accent:#1f5fae; }
+    @media (prefers-color-scheme: dark) { :root { --ink:#e8eaf0; --muted:#a3a9b6; --line:#2d3240; --bg:#14161d; --accent:#6ea3ea; } }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    main { max-width:720px; margin:0 auto; padding:48px 20px 64px; }
+    h1 { font-size:28px; line-height:1.25; margin:0 0 8px; }
+    h2 { font-size:18px; margin:32px 0 8px; }
+    p, li { color:var(--muted); }
+    a { color:var(--accent); }
+    footer { margin-top:48px; padding-top:16px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>NCAHT Leave Management System</h1>
+  <p>An internal tool for staff of NCAHT, IIT Delhi, to apply for leave and for their assigned professors to approve it.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>Staff see their leave balance, the holiday calendar and the leave rules, and apply for leave with a short justification.</li>
+    <li>The system checks each request against the rules, then emails the employee's assigned approver.</li>
+    <li>The approver approves or rejects from the email or the website, and the employee is told by email.</li>
+  </ul>
+
+  <h2>Who can use it</h2>
+  <p>Only people whose accounts the NCAHT administrator has created. There is no public sign-up.</p>
+
+  <h2>Email</h2>
+  <p>The system sends its notification emails from a Gmail account through Google's Gmail API. It only sends email; it never reads, stores or deletes anything in that mailbox. See the <a href="privacy.html">privacy policy</a>.</p>
+
+  <footer>
+    <a href="privacy.html">Privacy policy</a> · Contact: <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a>
+  </footer>
+</main>
+</body>
+</html>
