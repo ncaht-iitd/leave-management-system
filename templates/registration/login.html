@@ -1,0 +1,15 @@
+{% extends "registration/_auth_base.html" %}
+{% block title %}Log in{% endblock %}
+{% block card %}
+<h1 style="margin-bottom:4px">Leave system</h1>
+<p class="muted">Log in with your login ID and password.</p>
+{% if form.errors %}<div class="problems" role="alert">That login ID and password don't match. Please try again.</div>{% endif %}
+<form method="post" style="display:grid; gap:14px; margin-top:14px">
+  {% csrf_token %}
+  <div><label for="id_username">Login ID</label><input type="text" name="username" id="id_username" autocomplete="username" autofocus required value="{{ form.username.value|default:'' }}"></div>
+  <div><label for="id_password">Password</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn-primary" type="submit">Log in</button>
+</form>
+{% endblock %}
+{% block below %}<p class="small" style="text-align:center; margin-top:14px"><a href="{% url 'password_reset' %}">Forgot your password?</a></p>{% endblock %}

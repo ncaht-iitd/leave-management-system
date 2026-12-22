@@ -1,0 +1,47 @@
+{% extends "leave/_manage_page.html" %}
+{% block page %}
+<div class="lms-section">
+  {% if email.failing %}
+    <div class="lms-note lms-bad"><strong>Email is not working.</strong> The last email could not be sent, so approvers and staff are not being notified. The developer has been alerted by the uptime monitor. Error: {{ email.last.error|truncatechars:300 }}</div>
+  {% elif not email.last %}
+    <div class="lms-note lms-warn">No emails have been sent yet. Use “Send a test email” below to check.</div>
+  {% else %}
+    <div class="lms-note lms-ok">Email is working. Last email sent {{ email.last_ok.created_at|timesince }} ago.</div>
+  {% endif %}
+  {% if backup_overdue %}<div class="lms-note lms-warn">No weekly backup has been emailed in the last 8 days.</div>{% endif %}
+</div>
+
+<div class="lms-section">
+  <h2>At a glance</h2>
+  <dl class="lms-kv">
+    <dt>People</dt><dd>{{ counts.people }}</dd>
+    <dt>Requests waiting for approval</dt><dd>{{ counts.pending }}</dd>
+    <dt>All requests</dt><dd>{{ counts.requests }}</dd>
+    <dt>Leave credited from</dt><dd>{{ cfg.accrual_start|date:"j F Y" }}</dd>
+    <dt>Last background check</dt><dd>{% if cfg.last_jobs_run_at %}{{ cfg.last_jobs_run_at|date:"j M Y, H:i" }} ({{ cfg.last_jobs_run_at|timesince }} ago){% else %}Never{% endif %}</dd>
+    <dt>Last weekly backup</dt><dd>{% if cfg.last_backup_at %}{{ cfg.last_backup_at|date:"j M Y, H:i" }}{% else %}Never{% endif %}</dd>
+    <dt>Email failures in the last 7 days</dt><dd>{{ email.recent_failures }}</dd>
+  </dl>
+</div>
+
+<div class="lms-section">
+  <h2>Checks you can run</h2>
+  <form method="post" style="display:flex; gap:10px; margin-top:8px">
+    {% csrf_token %}
+    <button class="button" name="action" value="test_email">Send a test email to me ({{ user.email|default:"no email on file" }})</button>
+    <button class="button" name="action" value="backup_now">Email a backup now</button>
+  </form>
+</div>
+
+{% if failures %}
+<div class="lms-section">
+  <h2>Recent email failures</h2>
+  <table>
+    <thead><tr><th>When</th><th>To</th><th>Subject</th><th>Error</th></tr></thead>
+    <tbody>{% for f in failures %}<tr><td>{{ f.created_at|date:"j M H:i" }}</td><td>{{ f.to }}</td><td>{{ f.subject|truncatechars:60 }}</td><td>{{ f.error|truncatechars:160 }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endif %}
+
+<p class="help">If something here looks wrong and you are not sure what to do, contact the developer. Nothing on this page can damage the data.</p>
+{% endblock %}

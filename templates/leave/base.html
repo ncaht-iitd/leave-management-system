@@ -1,0 +1,42 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Leave{% endblock %} · {{ org_name }}</title>
+  <link rel="stylesheet" href="{% static 'leave/lms.css' %}">
+</head>
+<body>
+{% block shell %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">LV</span>{{ org_name }}</a>
+    <nav class="nav">
+      {% if me and me.tracks_leave %}
+        <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">My leave</a>
+      {% endif %}
+      {% if me and me.is_approver or user.is_superuser %}
+        <a href="{% url 'approvals' %}" class="{% if request.resolver_match.url_name == 'approvals' %}active{% endif %}">Approvals{% if pending_to_approve %}<span class="count">{{ pending_to_approve }}</span>{% endif %}</a>
+      {% endif %}
+      {% if user.is_superuser %}
+        <a href="{% url 'admin:index' %}">Manage</a>
+      {% endif %}
+    </nav>
+    <div class="user">
+      <span>{{ me.full_name|default:user.username }}</span>
+      <a href="{% url 'password_change' %}">Password</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linkbtn" type="submit">Log out</button></form>
+    </div>
+  </div>
+</header>
+<main class="page">
+  {% if messages %}
+    <div class="alerts">
+      {% for m in messages %}<div class="alert alert-{{ m.tags|default:'info' }}">{{ m }}</div>{% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
+</body>
+</html>

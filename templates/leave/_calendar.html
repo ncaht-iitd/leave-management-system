@@ -1,0 +1,38 @@
+<section class="card o4">
+  <div class="card-head">
+    <div class="cal-head">
+      <a class="cal-nav" href="?y={{ cal.prev.year }}&m={{ cal.prev.month }}#calendar" aria-label="Previous month">‹</a>
+      <a class="cal-nav" href="?y={{ cal.next.year }}&m={{ cal.next.month }}#calendar" aria-label="Next month">›</a>
+      <h2 id="calendar">{{ cal.title }}</h2>
+    </div>
+    <a class="small" href="?#calendar">Today</a>
+  </div>
+  <div class="card-body flush">
+    <table class="cal">
+      <thead><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>
+      <tbody>
+      {% for week in cal.weeks %}
+        <tr>
+        {% for day in week %}
+          <td class="{% if not day.in_month %}out{% elif day.holiday %}hol{% elif day.weekend %}wknd{% endif %}{% if day.today %} today{% endif %}">
+            <span class="num">{{ day.date.day }}</span>
+            {% if day.holiday and day.in_month %}<div class="hol-name" title="{{ day.holiday }}">{{ day.holiday }}</div>{% endif %}
+            {% if day.in_month %}
+              {% for e in day.entries %}
+                <span class="chip{% if e.mine %} mine{% endif %}{% if e.pending %} pending{% endif %}" title="{{ e.full_name }}{% if e.half %} (half day){% endif %}{% if e.pending %} – waiting for approval{% endif %}">{{ e.name }}{% if e.half %} ½{% endif %}</span>
+              {% endfor %}
+            {% endif %}
+          </td>
+        {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="cal-legend">
+    <span class="lg-hol">Holiday</span>
+    {% if me.tracks_leave %}<span class="lg-mine">Your leave</span>{% endif %}
+    <span class="lg-team">Colleague on leave</span>
+    {% if me.tracks_leave %}<span class="lg-pend">Your request, waiting</span>{% endif %}
+  </div>
+</section>

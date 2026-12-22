@@ -1,0 +1,13 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div class="lms-tiles">
+  <a class="lms-tile" href="{% url 'approvals' %}"><strong>Pending approvals</strong><span>See and decide requests waiting for an approver</span></a>
+  <a class="lms-tile" href="{% url 'admin:leave_person_changelist' %}"><strong>People</strong><span>Add staff, set roles and approvers, send password links</span></a>
+  <a class="lms-tile" href="{% url 'admin:leave_holiday_changelist' %}"><strong>Holidays</strong><span>Edit the list or load a year from a spreadsheet</span></a>
+  <a class="lms-tile" href="{% url 'report' %}"><strong>Download a report</strong><span>Excel file for any period</span></a>
+  <a class="lms-tile" href="{% url 'admin:leave_adjustment_add' %}"><strong>Correct a balance</strong><span>Add or remove days, with a reason</span></a>
+  <a class="lms-tile" href="{% url 'admin:leave_settings_changelist' %}"><strong>Settings and rules text</strong><span>Monthly credit, limits, the rules everyone sees</span></a>
+  <a class="lms-tile" href="{% url 'system_status' %}"><strong>System status</strong><span>Is email working? When was the last backup?</span></a>
+</div>
+{{ block.super }}
+{% endblock %}

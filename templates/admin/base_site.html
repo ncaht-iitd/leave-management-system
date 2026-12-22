@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Manage{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">{{ org_name }} · Manage</a></div>
+{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  .lms-status { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .lms-pending { background: #fdf2df; color: #9a5b00; }
+  .lms-approved { background: #e6f4ec; color: #1e7a4c; }
+  .lms-rejected { background: #fbe9e7; color: #b3261e; }
+  .lms-withdrawn, .lms-cancelled { background: #f0f1f4; color: #666; }
+  .lms-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 0 0 24px; }
+  .lms-tile { display: block; padding: 14px 16px; border: 1px solid var(--hairline-color); border-radius: 8px; text-decoration: none; background: var(--body-bg); }
+  .lms-tile:hover { border-color: var(--link-fg); }
+  .lms-tile strong { display: block; font-size: 14px; color: var(--link-fg); margin-bottom: 4px; }
+  .lms-tile span { color: var(--body-quiet-color); font-size: 13px; }
+  .lms-note { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+  .lms-ok { background: #e6f4ec; color: #1e7a4c; }
+  .lms-bad { background: #fbe9e7; color: #b3261e; }
+  .lms-warn { background: #fdf2df; color: #9a5b00; }
+  .lms-kv { display: grid; grid-template-columns: 220px 1fr; gap: 8px 16px; font-size: 14px; max-width: 900px; }
+  .lms-kv dt { color: var(--body-quiet-color); }
+  .lms-kv dd { margin: 0; }
+  .lms-section { margin-bottom: 28px; }
+</style>
+{% endblock %}
+{% block userlinks %}<a href="{% url 'dashboard' %}">Back to the leave site</a> / {% if user.has_usable_password %}<a href="{% url 'password_change' %}">Change password</a> /{% endif %}
+<form id="logout-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>{% endblock %}

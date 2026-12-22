@@ -1,0 +1,11 @@
+{% extends "leave/_manage_page.html" %}
+{% block page %}
+<p>Download an Excel file with one row per person (credited, taken by type, opening and closing balance) and a second sheet listing every request in the period.</p>
+<form method="get" class="module aligned" style="max-width:520px; padding:16px">
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    <div class="form-row"><div><label class="required" for="{{ field.id_for_label }}">{{ field.label }}</label> {{ field }} {{ field.errors }}</div></div>
+  {% endfor %}
+  <div class="submit-row" style="margin-top:12px"><input type="submit" class="default" value="Download Excel report"></div>
+</form>
+{% endblock %}

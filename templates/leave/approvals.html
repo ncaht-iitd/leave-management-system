@@ -1,0 +1,86 @@
+{% extends "leave/base.html" %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Approvals</h1>
+    <p class="muted">{% if scope == "everyone" %}As super-admin you can decide any pending request on the approver's behalf.{% else %}Requests from the people assigned to you.{% endif %}</p>
+  </div>
+</div>
+
+<div class="stack">
+  <section class="card">
+    <div class="card-head"><h2>Waiting for a decision</h2><span class="small muted">{{ rows|length }} pending</span></div>
+    <div class="card-body flush">
+      {% for row in rows %}{% with r=row.req %}
+        <article class="req">
+          <div>
+            <div class="req-who">{{ r.person.full_name }} <span class="small muted">{{ r.person.employee_id }}</span></div>
+            <div class="req-meta">
+              <span class="pill pill-type">{{ r.leave_type.name }}</span>
+              <strong>{{ r.period_label }}</strong>
+              <span>· {{ r.days|floatformat:"-1" }} working day{{ r.days|pluralize }}</span>
+              {% if r.is_emergency %}<span class="pill pill-flag">Emergency</span>{% endif %}
+              {% if r.is_late %}<span class="pill pill-late">Applied after the fact</span>{% endif %}
+            </div>
+            <div class="req-just">{{ r.justification }}</div>
+            <div class="small muted" style="margin-top:8px">
+              Applied {{ r.created_at|date:"j M, H:i" }}
+              {% if r.leave_type.deducts_balance %} · Balance {{ row.balance.remaining|floatformat:"-1" }} days now, {{ row.after|floatformat:"-1" }} if approved{% else %} · Not deducted from the balance{% endif %}
+              {% if scope == "everyone" %} · Approver: {{ r.approver.full_name|default:"none" }}{% endif %}
+            </div>
+          </div>
+          <div class="req-actions">
+            <form method="post" action="{% url 'decide' r.pk %}">
+              {% csrf_token %}
+              <textarea name="note" rows="1" placeholder="Note for the employee (optional)"></textarea>
+              <div class="row">
+                <button class="btn btn-good btn-sm" name="action" value="approve">Approve</button>
+                <button class="btn btn-bad btn-sm" name="action" value="reject">Reject</button>
+              </div>
+            </form>
+          </div>
+        </article>
+      {% endwith %}{% empty %}
+        <div class="empty">Nothing waiting. New requests arrive here and by email.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <div class="card-head"><h2>{% if scope == "everyone" %}Everyone's balance{% else %}My team{% endif %}</h2></div>
+      <div class="card-body flush table-wrap">
+        {% if team_rows %}
+        <table class="list">
+          <thead><tr><th>Name</th><th class="num">Remaining</th><th class="num">Waiting</th><th class="num">Used</th></tr></thead>
+          <tbody>
+          {% for t in team_rows %}
+            <tr><td>{{ t.p.full_name }}</td><td class="num"><strong>{{ t.balance.remaining|floatformat:"-1" }}</strong> / {{ t.balance.total|floatformat:"-1" }}</td><td class="num">{{ t.balance.pending|floatformat:"-1" }}</td><td class="num">{{ t.balance.used|floatformat:"-1" }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% else %}<div class="empty">Nobody is assigned to you yet.</div>{% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Recently decided</h2></div>
+      <div class="card-body flush table-wrap">
+        {% if recent %}
+        <table class="list">
+          <thead><tr><th>Who</th><th>Dates</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for r in recent %}
+            <tr><td>{{ r.person.full_name }}<div class="small muted">{{ r.leave_type.name }}{% if r.decided_via %} · via {{ r.decided_via }}{% endif %}</div></td><td class="nowrap">{{ r.period_label }}</td><td><span class="pill pill-{{ r.status }}">{{ r.get_status_display }}</span></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% else %}<div class="empty">No decisions yet.</div>{% endif %}
+      </div>
+    </section>
+  </div>
+
+  {% include "leave/_calendar.html" %}
+</div>
+{% endblock %}

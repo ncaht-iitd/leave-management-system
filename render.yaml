@@ -1,0 +1,33 @@
+# Render Blueprint: Render > New > Blueprint > pick this repository.
+# Values marked sync: false are asked for when you create it (see README.md, "Deploy").
+services:
+  - type: web
+    name: leave-system
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: ./build.sh
+    # One process with threads, so the hourly chores never run twice at once.
+    startCommand: gunicorn config.wsgi --workers 1 --threads 4 --timeout 60
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: DEVELOPER_EMAIL
+        sync: false
+      - key: GMAIL_SENDER
+        sync: false
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false

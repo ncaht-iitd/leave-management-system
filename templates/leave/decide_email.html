@@ -1,0 +1,50 @@
+{% extends "leave/base.html" %}
+{% block title %}Leave decision{% endblock %}
+{% block shell %}
+<main class="center">
+  <div class="narrow">
+    <div class="brand"><span class="brand-mark">LV</span>{{ org_name }}</div>
+    <section class="card">
+      <div class="card-body">
+        {% if error %}
+          <div class="big-status">This link can't be used</div>
+          <p>{{ error }}</p>
+          <p><a class="btn btn-primary" href="{% url 'approvals' %}">Log in to see requests</a></p>
+        {% elif done %}
+          <div class="big-status">Leave {{ done }}</div>
+          <p>{{ req.person.full_name }}'s {{ req.leave_type.name|lower }} leave for {{ req.period_label }} is now <strong>{{ done }}</strong>. They have been emailed.</p>
+          <p class="small muted">You can close this page.</p>
+        {% elif already %}
+          <div class="big-status">Already decided</div>
+          <p>This request is <span class="pill pill-{{ req.status }}">{{ req.get_status_display }}</span>{% if req.decided_at %} since {{ req.decided_at|date:"j M Y, H:i" }}{% endif %}. Nothing more to do.</p>
+        {% else %}
+          <div class="big-status">{% if action == "approve" %}Approve this leave?{% else %}Reject this leave?{% endif %}</div>
+          <dl class="kv">
+            <dt>Employee</dt><dd>{{ req.person.full_name }} ({{ req.person.employee_id }})</dd>
+            <dt>Type</dt><dd>{{ req.leave_type.name }}</dd>
+            <dt>Dates</dt><dd>{{ req.period_label }}</dd>
+            <dt>Working days</dt><dd>{{ req.days|floatformat:"-1" }}</dd>
+            {% if req.leave_type.deducts_balance %}<dt>Balance</dt><dd>{{ balance.remaining|floatformat:"-1" }} days now</dd>{% endif %}
+            {% if req.is_emergency or req.is_late %}<dt>Flags</dt><dd>{% if req.is_emergency %}<span class="pill pill-flag">Emergency</span> {% endif %}{% if req.is_late %}<span class="pill pill-late">Applied after the fact</span>{% endif %}</dd>{% endif %}
+            <dt>Justification</dt><dd style="white-space:pre-wrap">{{ req.justification }}</dd>
+          </dl>
+          <form method="post">
+            {% csrf_token %}
+            <label for="{{ form.note.id_for_label }}">{% if action == "reject" %}Reason for the employee (optional){% else %}{{ form.note.label }}{% endif %}</label>
+            {{ form.note }}
+            <div class="form-actions">
+              {% if action == "approve" %}
+                <button class="btn btn-good" type="submit">Confirm approval</button>
+                <a class="small" href="{% url 'decide_by_email' request.resolver_match.kwargs.token 'reject' %}">Reject instead</a>
+              {% else %}
+                <button class="btn btn-bad" type="submit" style="border-color:var(--bad)">Confirm rejection</button>
+                <a class="small" href="{% url 'decide_by_email' request.resolver_match.kwargs.token 'approve' %}">Approve instead</a>
+              {% endif %}
+            </div>
+          </form>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}

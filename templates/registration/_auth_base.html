@@ -1,0 +1,12 @@
+{% extends "leave/base.html" %}
+{% block shell %}
+<main class="center">
+  <div class="narrow">
+    <div class="brand"><span class="brand-mark">LV</span>{{ org_name }}</div>
+    <section class="card"><div class="card-body">
+      {% block card %}{% endblock %}
+    </div></section>
+    {% block below %}{% endblock %}
+  </div>
+</main>
+{% endblock %}
