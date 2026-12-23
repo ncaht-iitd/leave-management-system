@@ -7,3 +7,6 @@ staticfiles/
 venv/
 *.log
 .DS_Store
+
+client_secret*.json
+*.patch

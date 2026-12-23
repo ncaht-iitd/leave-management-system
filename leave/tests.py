@@ -289,3 +289,56 @@ class DemoSafety(Base):
         self.assertEqual(LeaveRequest.objects.count(), 0)
         self.assertEqual(Settings.load().accrual_start, date(2027, 1, 1))
         self.assertIn("no approver", out.getvalue())
+
+
+class HtmlEmails(Base):
+    def test_request_email_has_buttons_and_a_text_fallback(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            req, _ = services.apply(self.emp, self.regular, date(2027, 2, 15), date(2027, 2, 15), FULL,
+                                    "Doctor <visit> & tests", False)
+        msg = mail.outbox[-1]
+        links = notify.decision_links(req)
+        self.assertIn(links["approve_link"], msg.body)  # plain-text version keeps the full links
+        html, mimetype = msg.alternatives[0]
+        self.assertEqual(mimetype, "text/html")
+        self.assertIn(f'href="{links["approve_link"]}"', html)
+        self.assertIn(">Approve</a>", html)
+        self.assertIn(">Reject</a>", html)
+        self.assertNotIn(f">{links['approve_link']}<", html)  # the raw link is not shown as text
+        self.assertIn("Doctor &lt;visit&gt; &amp; tests", html)  # employee text is escaped
+        self.assertIn(">Working days<", html)  # label/value lines become a table
+        self.assertIn(">You can also see all pending requests here</a>", html)  # "text: link" lines become one link
+
+    def test_decision_email_links_to_dashboard(self):
+        req, _ = services.apply(self.emp, self.regular, date(2027, 2, 15), date(2027, 2, 15), FULL, "x", False)
+        with self.captureOnCommitCallbacks(execute=True):
+            services.decide(req, True, note="Enjoy")
+        html = mail.outbox[-1].alternatives[0][0]
+        self.assertIn(">See your dashboard</a>", html)
+
+    def test_edited_wording_still_gets_buttons(self):
+        from .models import EmailTemplate
+        tpl = EmailTemplate.objects.get(key="new_request")
+        tpl.body = "Hi {{ approver_name }}, {{ employee_name }} wants {{ dates }}.\n\n{{ approve_link }}\n{{ reject_link }}"
+        tpl.save()
+        with self.captureOnCommitCallbacks(execute=True):
+            services.apply(self.emp, self.regular, date(2027, 2, 15), date(2027, 2, 15), FULL, "x", False)
+        html = mail.outbox[-1].alternatives[0][0]
+        self.assertEqual(html.count(">Approve</a>") + html.count(">Reject</a>"), 2)
+
+    def test_password_link_email_has_a_button(self):
+        admin = make_person("ADM", "Admin", approver=self.prof, superuser=True)
+        self.client.force_login(admin.user)
+        self.client.post(reverse("admin:leave_person_changelist"),
+                         {"action": "send_password_link", "_selected_action": [self.emp.pk]})
+        msg = mail.outbox[-1]
+        self.assertIn("E1", msg.body)
+        self.assertIn(">Choose your password</a>", msg.alternatives[0][0])
+
+    def test_deleting_a_person_removes_their_login(self):
+        admin = make_person("ADM", "Admin", approver=self.prof, superuser=True)
+        temp = make_person("TMP", "Temp", approver=self.prof)
+        self.client.force_login(admin.user)
+        self.client.post(reverse("admin:leave_person_changelist"),
+                         {"action": "delete_selected", "_selected_action": [temp.pk], "post": "yes"})
+        self.assertFalse(User.objects.filter(username="TMP").exists())

@@ -162,6 +162,12 @@ class PersonAdmin(admin.ModelAdmin):
                 "“Email a link to set their password”.",
             )
 
+    def delete_model(self, request, obj):
+        obj.user.delete()  # removes the person too
+
+    def delete_queryset(self, request, queryset):
+        User.objects.filter(person__in=queryset).delete()
+
     @admin.action(description="Email a link to set their password")
     def send_password_link(self, request, queryset):
         sent = 0
@@ -176,6 +182,7 @@ class PersonAdmin(admin.ModelAdmin):
                     request=request, use_https=request.is_secure(),
                     subject_template_name="registration/password_set_subject.txt",
                     email_template_name="registration/password_set_email.txt",
+                    html_email_template_name="registration/password_set_email.html",
                 )
                 sent += 1
         self.message_user(request, f"Password links sent to {sent} people.")

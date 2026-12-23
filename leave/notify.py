@@ -8,10 +8,11 @@ import logging
 
 from django.conf import settings as django_settings
 from django.core import signing
-from django.core.mail import EmailMessage
+from django.core.mail import EmailMultiAlternatives
 from django.template import Context, Template
 from django.urls import reverse
 
+from .email_html import text_to_html
 from .models import EmailLog, EmailTemplate, LeaveRequest
 
 logger = logging.getLogger("leave")
@@ -58,8 +59,8 @@ def render(key: str, context: dict):
     return subject, body
 
 
-def send_email(to, kind: str, subject: str, body: str, attachments=None) -> bool:
-    """Send one email, record it in the log, never raise."""
+def send_email(to, kind: str, subject: str, body: str, attachments=None, html: str = None) -> bool:
+    """Send one email (plain text, plus an HTML version if given), record it in the log, never raise."""
     recipients = [addr for addr in ([to] if isinstance(to, str) else to) if addr]
     # Demo accounts use @example.com addresses: don't send to them (it would only bounce).
     demo = [r for r in recipients if r.lower().endswith(("@example.com", "@example.org"))]
@@ -72,7 +73,9 @@ def send_email(to, kind: str, subject: str, body: str, attachments=None) -> bool
         EmailLog.objects.create(to="(nobody)", subject=subject[:250], kind=kind, ok=False, error="No email address on file.")
         return False
     try:
-        message = EmailMessage(subject, body, django_settings.DEFAULT_FROM_EMAIL, recipients)
+        message = EmailMultiAlternatives(subject, body, django_settings.DEFAULT_FROM_EMAIL, recipients)
+        if html:
+            message.attach_alternative(html, "text/html")
         for name, content, mimetype in attachments or []:
             message.attach(name, content, mimetype)
         message.send(fail_silently=False)
@@ -86,7 +89,7 @@ def send_email(to, kind: str, subject: str, body: str, attachments=None) -> bool
 
 def email_channel(to, kind, context, attachments=None):
     subject, body = render(kind, context)
-    return send_email(to, kind, subject, body, attachments)
+    return send_email(to, kind, subject, body, attachments, html=text_to_html(body, context))
 
 
 CHANNELS = [email_channel]
